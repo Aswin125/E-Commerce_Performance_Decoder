@@ -1,0 +1,15 @@
+pandas
+numpy
+streamlit
+notebook
+scipy
+matplotlib
+sqlalchemy
+scikit-learn
+pydantic
+python-dotenv
+mysql-connector-python
+psycopg2-binary
+seaborn
+plotly
+statsmodels

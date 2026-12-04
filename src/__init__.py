@@ -1,0 +1,2 @@
+''' This file is acting as an initializer for the package. It can be used to define package-level variables, 
+ import submodules, or perform any other setup tasks that need to be done when the package is imported '''
