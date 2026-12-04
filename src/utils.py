@@ -188,3 +188,84 @@ def handle_nulls_and_duplicates(data):
             dataset.dropna(subset=primary_keys[name], inplace=True)
         if dataset.duplicated().sum() > 0:
             dataset.drop_duplicates(inplace=True)
+
+def remove_orphan_foreign_keys():
+    """
+    Removes child rows whose parent IDs do not exist.
+
+    Run this BEFORE adding foreign key constraints.
+    """
+
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cleanup_queries = [
+        # Remove order items with missing order, product, or seller
+        """
+        DELETE FROM order_items oi
+        WHERE NOT EXISTS (
+            SELECT 1 FROM orders o
+            WHERE o.order_id = oi.order_id
+        )
+           OR NOT EXISTS (
+            SELECT 1 FROM products p
+            WHERE p.product_id = oi.product_id
+        )
+           OR NOT EXISTS (
+            SELECT 1 FROM sellers s
+            WHERE s.seller_id = oi.seller_id
+        );
+        """,
+
+        # Remove orders with missing customers
+        """
+        DELETE FROM orders o
+        WHERE NOT EXISTS (
+            SELECT 1 FROM customers c
+            WHERE c.customer_id = o.customer_id
+        );
+        """,
+
+        # Remove order payments with missing orders
+        """
+        DELETE FROM order_payments op
+        WHERE NOT EXISTS (
+            SELECT 1 FROM orders o
+            WHERE o.order_id = op.order_id
+        );
+        """,
+
+        # Remove order reviews with missing orders
+        """
+        DELETE FROM order_reviews r
+        WHERE NOT EXISTS (
+            SELECT 1 FROM orders o
+            WHERE o.order_id = r.order_id
+        );
+        """
+    ]
+
+    labels = [
+        "order_items",
+        "orders",
+        "order_payments",
+        "order_reviews",
+        "customers", "sellers","products"
+    ]
+
+    try:
+        for label, query in zip(labels, cleanup_queries):
+            cursor.execute(query)
+            removed = cursor.rowcount
+            print(f"{label}: removed {removed} orphan row(s)")
+
+        connection.commit()
+        print("Orphan foreign-key rows removed successfully.")
+
+    except Exception as e:
+        connection.rollback()
+        print("Error while removing orphan rows:", e)
+
+    finally:
+        cursor.close()
+        connection.close()

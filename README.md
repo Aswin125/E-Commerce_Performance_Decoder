@@ -37,7 +37,7 @@ output/                         # saved charts
 4. Put the 9 CSV files in `data/raw/`.
 
 
-Run the notebooks in order 01 -> 04, then launch the dashboard:
+Run the database.py file to create the db , then run notebooks in order 01 -> 04 and launch the dashboard:
 ```bash
 streamlit run streamlit/app.py
 ```

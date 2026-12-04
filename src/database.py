@@ -39,7 +39,6 @@ CREATE TABLE sellers (
     seller_zip_code_prefix VARCHAR,
     seller_city VARCHAR,
     seller_state VARCHAR
-
 );
 
 CREATE TABLE product_category_translation (
@@ -69,7 +68,11 @@ CREATE TABLE orders (
     order_approved_at TIMESTAMP,
     order_delivered_carrier_date TIMESTAMP,
     order_delivered_customer_date TIMESTAMP,
-    order_estimated_delivery_date DATE
+    order_estimated_delivery_date DATE,
+
+    CONSTRAINT fk_orders_customer
+    FOREIGN KEY (customer_id)
+    REFERENCES customers (customer_id)
 
 );
 
@@ -82,7 +85,19 @@ CREATE TABLE order_items (
     price NUMERIC,
     freight_value NUMERIC,
 
-    PRIMARY KEY (order_id, order_item_id)
+    PRIMARY KEY (order_id, order_item_id),
+
+    CONSTRAINT fk_order_items_order
+    FOREIGN KEY (order_id)
+    REFERENCES orders (order_id),
+
+    CONSTRAINT fk_order_items_product
+    FOREIGN KEY (product_id)
+    REFERENCES products (product_id),
+
+    CONSTRAINT fk_order_items_seller
+    FOREIGN KEY (seller_id)
+    REFERENCES sellers (seller_id)
 
 );
 
@@ -93,9 +108,11 @@ CREATE TABLE order_payments (
     payment_installments INTEGER,
     payment_value NUMERIC(12, 2),
 
-    PRIMARY KEY (order_id, payment_sequential)
+    PRIMARY KEY (order_id, payment_sequential),
 
-
+    CONSTRAINT fk_order_payments_order
+    FOREIGN KEY (order_id)
+    REFERENCES orders (order_id)
 );
 
 CREATE TABLE order_reviews (
@@ -107,11 +124,15 @@ CREATE TABLE order_reviews (
     review_creation_date TIMESTAMP,
     review_answer_timestamp TIMESTAMP,
 
-    PRIMARY KEY (review_id, order_id)
+    PRIMARY KEY (review_id, order_id),
 
+    CONSTRAINT fk_order_reviews_order
+    FOREIGN KEY (order_id)
+    REFERENCES orders (order_id)
 
 );
 
 """
+
 cursor_pg.execute(CREATE_TABLES)
 conn_pg.commit()
